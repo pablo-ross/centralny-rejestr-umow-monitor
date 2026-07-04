@@ -6,7 +6,7 @@ matching configurable filters.
 
 Uses the public, unofficial JSON API at `rejestrumow.gov.pl/api-dp/v1`
 (no API key needed). See the background write-up:
-[Publiczne API do CRU](https://pawel.rosol.pl/2026/07/01/publiczne-api-do-cru-centralny-rejestr-umow.html).
+[Publiczne API do CRU](https://pawel.rosol.pl/posts/publiczne-api-do-cru-centralny-rejestr-umow/).
 
 Since it's an undocumented endpoint, the request shape may change without
 notice — if checks start failing, verify the API still behaves as
