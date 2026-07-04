@@ -1,0 +1,63 @@
+# CRU Monitor Configuration
+#
+# Copy this file to config.ini and fill in your Telegram credentials.
+
+[telegram]
+# To get a bot token:
+# 1. Message @BotFather on Telegram
+# 2. Create a new bot with /newbot
+# 3. Copy the bot token here
+#
+# To get your chat ID:
+# 1. Message your bot
+# 2. Visit: https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates
+# 3. Look for "chat":{"id": YOUR_CHAT_ID
+# Or use @userinfobot to get your chat ID
+
+bot_token = your-telegram-bot-token-here
+chat_id = your-telegram-chat-id-here
+
+[settings]
+# Check interval in minutes when running without --once
+interval_minutes = 30
+
+# Extra days of overlap added before each filter's last successful run
+# when querying dataZmianyOd, to tolerate clock drift / late publication.
+overlap_days = 2
+
+# Directory where per-filter CSV files and state.json are stored
+data_dir = data
+
+# Page size for paginated API requests
+page_size = 50
+
+# Minimum seconds between consecutive requests to the CRU API. No rate
+# limit is documented, so this is a conservative self-imposed throttle
+# to avoid tripping the WAF/getting banned. Applies to every request
+# (search pages, OR-expanded filter queries, per-record detail lookups).
+request_delay_seconds = 1.5
+
+[schedule]
+# Restrict periodic checks to when the offices publishing to the CRU are
+# open. Outside these windows the checker sleeps until the next opening
+# instead of hitting the API. Ignored when running with --once.
+
+# Master switch. Set to false to check around the clock (old behaviour).
+enabled = true
+
+# Business hours, in the timezone below. start_hour is inclusive,
+# end_hour is exclusive (18 => last check window is 17:xx, i.e. "until 6pm").
+start_hour = 8
+end_hour = 18
+
+# Skip Saturdays and Sundays.
+skip_weekends = true
+
+# Skip Polish public holidays (dni ustawowo wolne od pracy), including
+# movable feasts like Easter Monday and Corpus Christi. Requires the
+# 'holidays' package (see requirements.txt); if it is missing this is
+# silently disabled and only weekday/hours limits apply.
+skip_holidays = true
+
+# Timezone used to evaluate the hours/day above.
+timezone = Europe/Warsaw

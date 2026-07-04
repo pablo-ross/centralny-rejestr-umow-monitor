@@ -1,0 +1,10 @@
+requests>=2.31.0
+PyYAML>=6.0
+# Optional: Polish public holiday calendar for business-hours scheduling.
+# If absent, holiday skipping is disabled but weekday/hours limits still apply.
+holidays>=0.40
+
+# Dev/test
+pytest>=7.4.0
+pytest-mock>=3.11.0
+responses>=0.23.0

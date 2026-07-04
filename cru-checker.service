@@ -1,0 +1,38 @@
+# CRU Agreement Checker - systemd Service
+#
+# Installation:
+#   1. Edit this file and replace /home/pawel/Projects/cru with actual path if different
+#   2. Copy to systemd: sudo cp cru-checker.service /etc/systemd/system/
+#   3. Reload systemd: sudo systemctl daemon-reload
+#   4. Enable service: sudo systemctl enable cru-checker
+#   5. Start service: sudo systemctl start cru-checker
+#   6. Check status: sudo systemctl status cru-checker
+#   7. View logs: sudo journalctl -u cru-checker -f
+
+[Unit]
+Description=CRU Agreement Checker - Periodic Centralny Rejestr Umów monitoring with Telegram notifications
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pawel
+Group=pawel
+WorkingDirectory=/home/pawel/cru
+ExecStart=/home/pawel/cru/venv/bin/python /home/pawel/cru/periodic_checker.py --interval 30
+
+Restart=always
+RestartSec=60
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/pawel/cru
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=cru-checker
+
+[Install]
+WantedBy=multi-user.target

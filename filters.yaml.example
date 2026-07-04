@@ -1,0 +1,55 @@
+# CRU (Centralny Rejestr Umów) monitoring filters.
+#
+# Copy this file to filters.yaml and customize.
+#
+# Each entry defines one named search against the CRU public API
+# (rejestrumow.gov.pl/api-dp/v1/agreements/search). Matches for each
+# filter are stored in their own CSV file: data/<name>.csv
+#
+# Notifications are OR'd across filters: any filter that matches new
+# agreements triggers its own Telegram notification. Within a single
+# filter's "criteria", fields are combined with AND (e.g. a filter with
+# both nip and przedmiotUmowy only matches agreements meeting both).
+#
+# Supported criteria fields (nested by the client into "menuGlowne"):
+#   nip             - NIP of either party to the agreement
+#   regon           - REGON of either party
+#   nazwa           - party name (substring)
+#   przedmiotUmowy  - subject of the agreement (substring match)
+#
+# A criteria field may also be a list of alternatives, combined with OR
+# (the CRU API only supports AND, so each alternative is queried
+# separately and results are merged/deduplicated):
+#   przedmiotUmowy:
+#     - "Cyberbezpieczny Samorząd"
+#     - "Cyberbezpiecznego Samorządu"
+#
+# Date range fields (dataZmianyOd/dataZmianyDo) are managed automatically
+# by the checker for incremental polling; don't set them here.
+
+filters:
+  - name: nip_5261645000
+    label: "Kontrahent NIP 5261645000"
+    criteria:
+      nip: "5261645000"
+
+  - name: przedmiot_nis2
+    label: "Przedmiot umowy: NIS2"
+    criteria:
+      przedmiotUmowy: "NIS2"
+
+  - name: przedmiot_cs
+    label: "Przedmiot umowy: Cyberbezpieczny Samorząd"
+    criteria:
+      przedmiotUmowy:
+        - "Cyberbezpieczny Samorząd"
+        - "Cyberbezpiecznego Samorządu"
+        - "Cyberbezpiecznym Samorządzie"
+
+  # Example of a combined AND filter (NIP + subject), for future use:
+  # - name: acme_nis2
+  #   label: "ACME - umowy NIS2"
+  #   criteria:
+  #     nip: "1234567890"
+  #     przedmiotUmowy: "NIS2"
+  #   enabled: false
