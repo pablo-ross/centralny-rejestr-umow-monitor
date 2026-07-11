@@ -42,7 +42,7 @@ wheels/
 *.egg
 
 # Logs
-logs/*.log
+logs/*.log*
 
 # Testing
 .pytest_cache/
