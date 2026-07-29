@@ -7,6 +7,10 @@ import requests
 
 logger = logging.getLogger(__name__)
 
+# Temporary restriction: only notify for this contracting authority.
+# Others are still stored in the CSV, just not pushed to Telegram.
+NOTIFY_NAZWA_ALLOWLIST = {"Urząd Gminy Dopiewo"}
+
 
 class TelegramNotifier:
     def __init__(self, bot_token: str, chat_id: str):
@@ -52,6 +56,7 @@ class TelegramNotifier:
             return False
 
     def notify_new_records(self, filter_label: str, records: List[Dict[str, Any]]) -> bool:
+        records = [r for r in records if r.get("nazwa") in NOTIFY_NAZWA_ALLOWLIST]
         if not records:
             return True
         message = self.format_message(filter_label, records)

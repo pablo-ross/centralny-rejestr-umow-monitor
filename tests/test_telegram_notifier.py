@@ -19,7 +19,7 @@ def test_notify_new_records_sends_formatted_message():
     notifier = TelegramNotifier("token", "chat")
     records = [
         {
-            "nazwa": "Gmina X",
+            "nazwa": "Urząd Gminy Dopiewo",
             "przedmiotUmowy": "Wdrożenie NIS2",
             "wartoscPrzedmiotuUmowy": 5000.0,
             "dataZawarciaUmowy": "01.07.2026",
@@ -31,8 +31,30 @@ def test_notify_new_records_sends_formatted_message():
 
     assert result is True
     sent_text = responses.calls[0].request.body
-    assert b"Gmina X" in sent_text
+    assert b"Gminy Dopiewo" in sent_text
     assert b"NIS2" in sent_text
+
+
+@responses.activate
+def test_notify_new_records_skips_non_allowlisted_nazwa():
+    responses.add(
+        responses.POST,
+        "https://api.telegram.org/bottoken/sendMessage",
+        json={"ok": True},
+        status=200,
+    )
+    notifier = TelegramNotifier("token", "chat")
+    records = [
+        {
+            "nazwa": "Gmina X",
+            "przedmiotUmowy": "Wdrożenie NIS2",
+        }
+    ]
+
+    result = notifier.notify_new_records("Przedmiot umowy: NIS2", records)
+
+    assert result is True
+    assert len(responses.calls) == 0
 
 
 @responses.activate
