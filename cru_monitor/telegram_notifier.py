@@ -7,9 +7,11 @@ import requests
 
 logger = logging.getLogger(__name__)
 
-# Temporary restriction: only notify for this contracting authority.
-# Others are still stored in the CSV, just not pushed to Telegram.
-NOTIFY_NAZWA_ALLOWLIST = {"Urząd Gminy Dopiewo"}
+# Temporary restriction: only notify for this contracting authority
+# (Urząd Gminy Dopiewo), matched by NIP since "nazwa" casing/spelling
+# varies across records (e.g. "URZĄD GMINY DOPIEWO"). Others are still
+# stored in the CSV, just not pushed to Telegram.
+NOTIFY_NIP_ALLOWLIST = {"7772006905"}
 
 
 class TelegramNotifier:
@@ -56,7 +58,11 @@ class TelegramNotifier:
             return False
 
     def notify_new_records(self, filter_label: str, records: List[Dict[str, Any]]) -> bool:
-        records = [r for r in records if r.get("nazwa") in NOTIFY_NAZWA_ALLOWLIST]
+        records = [
+            r
+            for r in records
+            if any(nip in r.get("strony_nip", "") for nip in NOTIFY_NIP_ALLOWLIST)
+        ]
         if not records:
             return True
         message = self.format_message(filter_label, records)
